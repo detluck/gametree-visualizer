@@ -20,9 +20,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # ==========================================
-      # 1. Qt INSTALL
-      # ==========================================
       - name: Install Qt (Windows)
         if: runner.os == 'Windows'
         uses: jurplel/install-qt-action@v4
@@ -41,9 +38,6 @@ jobs:
           arch: "clang_64"
           cache: true
 
-      # ==========================================
-      # 2. BUILD & DEPLOY (WINDOWS)
-      # ==========================================
       - name: Set up MSVC dev environment (Windows)
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
@@ -55,7 +49,7 @@ jobs:
       - name: Build (Windows)
         if: runner.os == 'Windows'
         run: cmake --build build --config Release
-       
+
       - name: Install & Automagic Deploy (Windows)
         if: runner.os == 'Windows'
         run: cmake --install build --config Release --prefix "${{ github.workspace }}/install"
@@ -66,9 +60,6 @@ jobs:
           mkdir -p dist
           7z a -tzip dist/PathfindingVisualizer-windows.zip .\install\*
 
-      # ==========================================
-      # 3. BUILD & DEPLOY (macOS)
-      # ==========================================
       - name: Configure (macOS)
         if: runner.os == 'macOS'
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -85,11 +76,8 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent "${{ github.workspace }}/install/Pathfinder.app" "dist/PathfindingVisualizer-macos.zip"
+          ditto -c -k --sequesterRsrc --keepParent "${{ github.workspace }}/install/GameTreeVisualizer.app" "dist/GameTreeVisualizer-macos.zip"
 
-      # ==========================================
-      # 4. GITHUB RELEASE UPLOAD
-      # ==========================================
       - name: Upload artifacts to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
