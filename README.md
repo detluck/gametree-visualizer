@@ -14,3 +14,7 @@ mkdir build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release
 cmake --build . --parallel
 ./GameTreeVisualizer
+```
+
+## Related Projects
+- [Pathfinding and TSP Visualizer](https://github.com/detluck/pathfinding-visualizer)
