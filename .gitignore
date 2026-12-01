@@ -1,0 +1,60 @@
+
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+
+
+######################
+# C / C++
+######################
+*.o
+*.obj
+*.out
+*.exe
+*.dll
+*.so
+*.a
+*.lib
+
+# Build directories
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+Makefile
+compile_commands.json
+install_manifest.txt
+
+######################
+# IDEs / Editors
+######################
+.vscode/
+.idea/
+*.swp
+.qtcreator/
+*.user
+*.user.*
+*.qmlproject.user
+*.pro.user
+*.creator
+*.creator.user
+
+######################
+# OS
+######################
+.DS_Store
+Thumbs.db
+
+######################
+# Logs & misc
+######################
+*.log
