@@ -28,7 +28,7 @@ jobs:
         run: |
           cppcheck \
             --enable=warning,style,performance,portability \
-            --std=c++17 \
+            --std=c++23 \
             --language=c++ \
             --suppress=missingIncludeSystem \
             --suppress=unusedFunction \
