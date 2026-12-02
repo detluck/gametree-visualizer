@@ -18,12 +18,12 @@ set(PROJECT_SOURCES
     cpp/game/othellostate.cpp
 )
 
-qt_add_executable(GameTreeVisualizer MACOSX_BUNDLE
+qt_add_executable(gametree-visualizer MACOSX_BUNDLE
     ${PROJECT_SOURCES}
 )
 
 # QML Module
-qt_add_qml_module(GameTreeVisualizer
+qt_add_qml_module(gametree-visualizer
     URI GameTreeVisualizer
     VERSION 1.0
     QML_FILES
@@ -43,7 +43,7 @@ qt_add_qml_module(GameTreeVisualizer
         ui/assets/fonts/JetBrainsMono-Regular.ttf
 )
 
-target_link_libraries(GameTreeVisualizer PRIVATE
+target_link_libraries(gametree-visualizer PRIVATE
     Qt6::Quick
     Qt6::Qml
     Qt6::Gui
@@ -51,21 +51,21 @@ target_link_libraries(GameTreeVisualizer PRIVATE
     Qt6::QuickControls2
 )
 
-set_target_properties(GameTreeVisualizer PROPERTIES
+set_target_properties(gametree-visualizer PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-install(TARGETS GameTreeVisualizer
+install(TARGETS gametree-visualizer
     BUNDLE DESTINATION .
     RUNTIME DESTINATION bin
 )
 
 if(NOT EMSCRIPTEN)
   qt_generate_deploy_qml_app_script(
-        TARGET GameTreeVisualizer
+        TARGET gametree-visualizer
         OUTPUT_SCRIPT deploy_qml_script
     )
   install(SCRIPT ${deploy_qml_script})
 endif()
 
-qt_finalize_executable(GameTreeVisualizer)
+qt_finalize_executable(gametree-visualizer)

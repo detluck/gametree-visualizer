@@ -58,7 +58,7 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           mkdir -p dist
-          7z a -tzip dist/PathfindingVisualizer-windows.zip .\install\*
+          7z a -tzip dist/GameTreeVisualizer-windows.zip .\install\*
 
       - name: Configure (macOS)
         if: runner.os == 'macOS'
@@ -76,7 +76,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent "${{ github.workspace }}/install/GameTreeVisualizer.app" "dist/GameTreeVisualizer-macos.zip"
+          ditto -c -k --sequesterRsrc --keepParent "${{ github.workspace }}/install/gametree-visualizer.app" "dist/GameTreeVisualizer-macos.zip"
 
       - name: Upload artifacts to GitHub Release
         uses: softprops/action-gh-release@v2

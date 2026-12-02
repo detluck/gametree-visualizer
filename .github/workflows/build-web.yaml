@@ -59,7 +59,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DQT_HOST_PATH=${QT_HOST_PATH}
           cmake --build . --parallel
-          [ -f GameTreeVisualizer.html ] && mv GameTreeVisualizer.html index.html
+          [ -f gametree-visualizer.html ] && mv gametree-visualizer.html index.html
 
       - name: Deploy to Web Branch
         uses: peaceiris/actions-gh-pages@v4

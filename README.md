@@ -13,7 +13,7 @@ An interactive visualizer for adversarial game-tree search algorithms (**Minimax
 mkdir build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release
 cmake --build . --parallel
-./GameTreeVisualizer
+./gametree-visualizer
 ```
 
 ## Related Projects
