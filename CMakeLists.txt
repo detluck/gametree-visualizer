@@ -15,6 +15,7 @@ qt_policy(SET QTP0001 NEW)
 
 set(PROJECT_SOURCES
     main.cpp
+    cpp/game/othellostate.cpp
 )
 
 qt_add_executable(GameTreeVisualizer MACOSX_BUNDLE
