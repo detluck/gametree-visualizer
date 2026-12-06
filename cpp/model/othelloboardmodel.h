@@ -36,11 +36,11 @@ public:
 
     void syncWithState(const gtv::game::OthelloState& state, int lastMove = -1);
 
-    [[nodiscard]] int width() const noexcept {
+    [[nodiscard]] static int width() noexcept {
         return BOARD_SIZE;
     }
 
-    [[nodiscard]] int height() const noexcept {
+    [[nodiscard]] static int height() noexcept {
         return BOARD_SIZE;
     }
 
@@ -53,7 +53,5 @@ private:
     };
 
     std::array<CellData, CELL_COUNT> m_cells{};
-
-    [[nodiscard]] static QString calculateCoordinate(int index);
 };
 } // namespace gtv::model
