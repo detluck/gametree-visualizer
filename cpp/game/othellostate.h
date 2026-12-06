@@ -15,24 +15,24 @@ public:
     void reset();
 
     // move logic
-    uint64_t getValidMovesMask() const;
-    std::vector<int> getValidMoves() const;
-    bool isValidMove(int index) const;
-    bool makeMove(int index);
+    [[nodiscard]] uint64_t getValidMovesMask() const;
+    [[nodiscard]] std::vector<int> getValidMoves() const;
+    [[nodiscard]] bool isValidMove(int index) const;
+    [[nodiscard]] bool makeMove(int index);
 
     // game status
-    bool isGameOver() const;
-    bool hasValidMoves() const;
-    Player getWinner() const;
-    int getBlackCount() const;
-    int getWhiteCount() const;
-    int evaluate(Player perspective) const;
+    [[nodiscard]] bool isGameOver() const;
+    [[nodiscard]] bool hasValidMoves() const;
+    [[nodiscard]] Player getWinner() const;
+    [[nodiscard]] int getBlackCount() const;
+    [[nodiscard]] int getWhiteCount() const;
+    [[nodiscard]] int evaluate(Player perspective) const;
 
     // getters
-    Player currentPlayer() const;
-    uint64_t blackBoard() const;
-    uint64_t whiteBoard() const;
-    Player cellAt(int index) const;
+    [[nodiscard]] Player currentPlayer() const;
+    [[nodiscard]] uint64_t blackBoard() const;
+    [[nodiscard]] uint64_t whiteBoard() const;
+    [[nodiscard]] Player cellAt(int index) const;
 
     bool operator==(const OthelloState& other) const = default;
 
