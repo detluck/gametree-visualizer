@@ -39,6 +39,8 @@ public:
     [[nodiscard]] uint64_t whiteBoard() const;
     [[nodiscard]] Player cellAt(int index) const;
 
+    [[nodiscard]] static QString calculateCoordinate(int index);
+
     bool operator==(const OthelloState& other) const = default;
 
 private:

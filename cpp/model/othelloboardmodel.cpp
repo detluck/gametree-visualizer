@@ -6,18 +6,12 @@ namespace gtv::model {
 
 OthelloBoardModel::OthelloBoardModel(QObject* parent) : QAbstractListModel(parent) {
     for (int i = 0; i < CELL_COUNT; ++i) {
-        m_cells[i].coordinateLabel = calculateCoordinate(i);
+        m_cells[i].coordinateLabel = game::OthelloState::calculateCoordinate(i);
     }
 }
 
-QString OthelloBoardModel::calculateCoordinate(int index) {
-    const char col = static_cast<char>('A' + (index % BOARD_SIZE));
-    const int row = (index / BOARD_SIZE) + 1;
-    return QString("%1%2").arg(col).arg(row);
-}
-
 int OthelloBoardModel::rowCount(const QModelIndex& parent) const {
-    return CELL_COUNT;
+    return parent.isValid() ? 0 : CELL_COUNT;
 }
 
 QVariant OthelloBoardModel::data(const QModelIndex& index, int role) const {

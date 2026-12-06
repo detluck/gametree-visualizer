@@ -7,9 +7,10 @@ namespace gtv::game {
 
 namespace {
 
+constexpr int BOARD_SIZE = 64;
+
 constexpr uint64_t NOT_A_FILE = 0xfefefefefefefefeULL; // masks column A
 constexpr uint64_t NOT_H_FILE = 0x7f7f7f7f7f7f7f7fULL; // masks column H
-
 // corners (A1, H1, A8, H8) — permanent anchors that can never be flipped
 constexpr uint64_t MASK_100 = 0x8100000000000081ULL;
 // X-squares (B2, G2, B7, G7) — diagonal to corners
@@ -257,5 +258,11 @@ int OthelloState::evaluate(Player perspective) const {
     int discScore = (std::popcount(own) - std::popcount(opp)) * discWeight;
 
     return positionalScore + mobilityScore + discScore;
+}
+
+QString OthelloState::calculateCoordinate(int index) {
+    const char col = static_cast<char>('A' + (index % BOARD_SIZE));
+    const int row = (index / BOARD_SIZE) + 1;
+    return QString("%1%2").arg(col).arg(row);
 }
 } // namespace gtv::game
