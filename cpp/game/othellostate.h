@@ -1,11 +1,16 @@
 #pragma once
 
+#include <QObject>
+
 #include <cstdint>
 #include <vector>
 
 namespace gtv::game {
 
+Q_NAMESPACE
+
 enum class Player : int { None = 0, Black = 1, White = -1 };
+Q_ENUM_NS(Player)
 
 class OthelloState {
 public:

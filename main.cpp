@@ -1,4 +1,5 @@
 // #include "cpp/core/gamecontroller.h"
+#include "cpp/game/othellostate.h"
 
 #include <QFontDatabase>
 #include <QGuiApplication>
@@ -23,6 +24,13 @@ int main(int argc, char* argv[]) {
         QFont globalFont(fontFamily, 11);
         app.setFont(globalFont);
     }
+
+    qmlRegisterUncreatableMetaObject(gtv::game::staticMetaObject,
+                                     "App.Game",
+                                     1,
+                                     0,
+                                     "Game",
+                                     "Enums only");
 
     // qmlRegisterUncreatableType<GameController>("App.Controller", 1, 0, "Controller", "Enums
     // only");
