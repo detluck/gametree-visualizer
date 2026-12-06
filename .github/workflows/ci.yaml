@@ -28,6 +28,7 @@ jobs:
         run: |
           cppcheck \
             --enable=warning,style,performance,portability \
+            --library=qt \
             --std=c++23 \
             --language=c++ \
             --suppress=missingIncludeSystem \
