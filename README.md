@@ -1,6 +1,6 @@
 # GameTree Visualizer (Othello AI)
 
-An interactive visualizer for adversarial game-tree search algorithms (**Minimax**, **Alpha-Beta Pruning**, and **Monte Carlo Tree Search**) built with **C++17**, **Qt 6 / QML**, and **WebAssembly**.
+An interactive visualizer for adversarial game-tree search algorithms (**Minimax**, **Alpha-Beta Pruning**, and **Monte Carlo Tree Search**) built with **C++23**, **Qt 6 / QML**, and **WebAssembly**.
 
 ## Features
 * **Split-Screen Visualization:** Watch the search tree grow in real time on the left while playing on an $8 \times 8$ Othello board on the right.
