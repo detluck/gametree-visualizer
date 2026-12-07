@@ -3,6 +3,8 @@
 #include <bit>
 #include <cstdint>
 
+using namespace Qt::StringLiterals;
+
 namespace gtv::game {
 
 namespace {
@@ -263,6 +265,6 @@ int OthelloState::evaluate(Player perspective) const {
 QString OthelloState::calculateCoordinate(int index) {
     const char col = static_cast<char>('A' + (index % BOARD_SIZE));
     const int row = (index / BOARD_SIZE) + 1;
-    return QString("%1%2").arg(col).arg(row);
+    return u"%1%2"_s.arg(col).arg(row);
 }
 } // namespace gtv::game

@@ -1,4 +1,4 @@
-// #include "cpp/core/gamecontroller.h"
+#include "cpp/core/gamecontroller.h"
 #include "cpp/game/othellostate.h"
 
 #include <QFontDatabase>
@@ -7,17 +7,19 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 
+using namespace Qt::StringLiterals;
+
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
-    QQuickStyle::setStyle("Basic");
+    QQuickStyle::setStyle(u"Basic"_s);
 
-    // GameController gameController;
+    gtv::core::GameController gameController;
     QQmlApplicationEngine engine;
 
     int regularId = QFontDatabase::addApplicationFont(
-        ":/qt/qml/GameTreeVisualizer/ui/assets/fonts/JetBrainsMono-Regular.ttf");
+        u":/qt/qml/GameTreeVisualizer/ui/assets/fonts/JetBrainsMono-Regular.ttf"_s);
     QFontDatabase::addApplicationFont(
-        ":/qt/qml/GameTreeVisualizer/ui/assets/fonts/JetBrainsMono-Bold.ttf");
+        u":/qt/qml/GameTreeVisualizer/ui/assets/fonts/JetBrainsMono-Bold.ttf"_s);
 
     if (regularId != -1) {
         QString fontFamily = QFontDatabase::applicationFontFamilies(regularId).at(0);
@@ -32,12 +34,15 @@ int main(int argc, char* argv[]) {
                                      "Game",
                                      "Enums only");
 
-    // qmlRegisterUncreatableType<GameController>("App.Controller", 1, 0, "Controller", "Enums
-    // only");
+    qmlRegisterUncreatableType<gtv::core::GameController>("App.Controller",
+                                                          1,
+                                                          0,
+                                                          "Controller",
+                                                          "Enums only");
 
-    // engine.rootContext()->setContextProperty("controller", &gameController);
-    //  engine.rootContext()->setContextProperty("boardModel", gameController.boardModel());
-    // engine.rootContext()->setContextProperty("treeModel", gameController.treeModel());
+    engine.rootContext()->setContextProperty(u"controller"_s, &gameController);
+    engine.rootContext()->setContextProperty(u"boardModel"_s, gameController.boardModel());
+    engine.rootContext()->setContextProperty(u"treeModel"_s, gameController.treeModel());
 
     QObject::connect(
         &engine,

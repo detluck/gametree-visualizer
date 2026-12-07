@@ -15,7 +15,14 @@ qt_policy(SET QTP0001 NEW)
 
 set(PROJECT_SOURCES
     main.cpp
+    cpp/core/gamecontroller.cpp
+    cpp/core/gamecontroller.h
     cpp/game/othellostate.cpp
+    cpp/game/othellostate.h
+    cpp/model/gametreemodel.cpp
+    cpp/model/gametreemodel.h
+    cpp/model/othelloboardmodel.cpp
+    cpp/model/othelloboardmodel.h
 )
 
 qt_add_executable(gametree-visualizer MACOSX_BUNDLE
