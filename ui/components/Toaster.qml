@@ -1,5 +1,6 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import Pathfinding
+import "../theme"
 
 Item {
     //1 - normal state
