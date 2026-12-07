@@ -7,11 +7,13 @@
 #include <QObject>
 #include <QString>
 #include <QTimer>
+#include <QtQml/qqmlregistration.h>
 
 namespace gtv::core {
 
 class GameController : public QObject {
     Q_OBJECT
+    QML_ELEMENT
 
     Q_PROPERTY(gtv::model::OthelloBoardModel* boardModel READ boardModel CONSTANT)
     Q_PROPERTY(gtv::model::GameTreeModel* treeModel READ treeModel CONSTANT)

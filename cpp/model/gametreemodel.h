@@ -5,6 +5,7 @@
 #include <QAbstractListModel>
 #include <QHash>
 #include <QVariant>
+#include <QtQml/qqmlregistration.h>
 
 #include <vector>
 
@@ -12,6 +13,8 @@ namespace gtv::model {
 
 class GameTreeModel : public QAbstractListModel {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Owned by GameController")
     Q_PROPERTY(int nodeCount READ nodeCount NOTIFY treeChanged)
     Q_PROPERTY(int maxDepth READ maxDepth NOTIFY treeChanged)
 

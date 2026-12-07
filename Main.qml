@@ -12,6 +12,10 @@ Window {
     height: 800
     color: Theme.bgGrid
 
+    GameController {
+        id: controller
+    }
+
     Behavior on color {
         ColorAnimation {
             duration: 150

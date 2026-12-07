@@ -5,6 +5,7 @@
 #include <QAbstractListModel>
 #include <QHash>
 #include <QVariant>
+#include <QtQml/qqmlregistration.h>
 
 #include <array>
 
@@ -12,6 +13,8 @@ namespace gtv::model {
 
 class OthelloBoardModel : public QAbstractListModel {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Owned by GameController")
 
     Q_PROPERTY(int width READ width CONSTANT)
     Q_PROPERTY(int height READ height CONSTANT)

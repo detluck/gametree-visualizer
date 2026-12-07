@@ -50,6 +50,13 @@ qt_add_qml_module(gametree-visualizer
         ui/assets/fonts/JetBrainsMono-Regular.ttf
 )
 
+target_include_directories(gametree-visualizer PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/cpp/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/cpp/game
+    ${CMAKE_CURRENT_SOURCE_DIR}/cpp/model
+)
+
 target_link_libraries(gametree-visualizer PRIVATE
     Qt6::Quick
     Qt6::Qml
@@ -71,7 +78,7 @@ if(NOT EMSCRIPTEN)
   qt_generate_deploy_qml_app_script(
         TARGET gametree-visualizer
         OUTPUT_SCRIPT deploy_qml_script
-    )
+  )
   install(SCRIPT ${deploy_qml_script})
 endif()
 

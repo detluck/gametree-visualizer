@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QtQml/qqmlregistration.h>
 
 #include <cstdint>
 #include <vector>
@@ -49,3 +50,9 @@ private:
     Player m_currentPlayer = Player::Black;
 };
 } // namespace gtv::game
+
+namespace GameForeign {
+Q_NAMESPACE
+QML_FOREIGN_NAMESPACE(gtv::game)
+QML_NAMED_ELEMENT(Game)
+} // namespace GameForeign
