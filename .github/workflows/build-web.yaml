@@ -28,7 +28,6 @@ jobs:
           actions-cache-folder: "emsdk-cache"
 
       - name: Install Qt Desktop (Host Tools)
-        id: qt-host
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.7.3"
@@ -38,11 +37,10 @@ jobs:
           set-env: false
 
       - name: Install Qt WASM
-        id: qt-wasm
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.7.3"
-          host: "linux"
+          host: "all_os"
           target: "wasm"
           arch: "wasm_singlethread"
           dir: "${{ github.workspace }}/qt-wasm"
@@ -50,14 +48,16 @@ jobs:
 
       - name: Fix Qt permissions
         run: |
-          chmod -R +x "${{ steps.qt-wasm.outputs.qt_dir }}/bin/"
-          chmod -R +x "${{ steps.qt-host.outputs.qt_dir }}/bin/"
+          chmod -R +x "${{ github.workspace }}/qt-wasm"
+          chmod -R +x "${{ github.workspace }}/qt-host"
 
       - name: Build Project
         run: |
-          "${{ steps.qt-wasm.outputs.qt_dir }}/bin/qt-cmake" -S . -B build -G Ninja \
+          QT_CMAKE=$(find "${{ github.workspace }}/qt-wasm" -name "qt-cmake" -type f | head -n 1)
+          QT_HOST_DIR=$(find "${{ github.workspace }}/qt-host" -name "qmake" -type f | head -n 1 | xargs dirname | xargs dirname)
+          "${QT_CMAKE}" -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DQT_HOST_PATH="${{ steps.qt-host.outputs.qt_dir }}"
+            -DQT_HOST_PATH="${QT_HOST_DIR}"
           cmake --build build --parallel
           mkdir -p dist
           cp build/gametree-visualizer.html dist/index.html
