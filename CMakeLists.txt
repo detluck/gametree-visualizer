@@ -36,11 +36,16 @@ qt_add_qml_module(gametree-visualizer
     QML_FILES
         Main.qml
         ui/components/AlgoSelector.qml
+        ui/components/BoardPanel.qml
+        ui/components/GameStatsCard.qml
+        ui/components/OthelloBoard.qml
+        ui/components/SearchTreeCanvas.qml
         ui/components/StatusBar.qml
         ui/components/StyledButton.qml
         ui/components/StyledSlider.qml
         ui/components/StyledText.qml
         ui/components/Toaster.qml
+        ui/components/TopBar.qml
         ui/components/SpeedSlider.qml
         ui/components/StyledIcon.qml
         ui/theme/Theme.qml
@@ -48,6 +53,12 @@ qt_add_qml_module(gametree-visualizer
         ui/theme/qmldir
         ui/assets/fonts/JetBrainsMono-Bold.ttf
         ui/assets/fonts/JetBrainsMono-Regular.ttf
+        ui/assets/svgs/clean.svg
+        ui/assets/svgs/dark.svg
+        ui/assets/svgs/error.svg
+        ui/assets/svgs/light.svg
+        ui/assets/svgs/status.svg
+        ui/assets/svgs/warning.svg
 )
 
 target_include_directories(gametree-visualizer PRIVATE
