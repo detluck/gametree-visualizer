@@ -16,5 +16,8 @@ cmake --build . --parallel
 ./gametree-visualizer
 ```
 
+## Web Version
+- https://detluck.github.io/gametree-visualizer/
+
 ## Related Projects
 - [Pathfinding and TSP Visualizer](https://github.com/detluck/pathfinding-visualizer)
