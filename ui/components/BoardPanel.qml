@@ -16,6 +16,23 @@ Rectangle {
         anchors.margins: 14
         spacing: 12
 
+        AlgoSelector {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 42
+            enabled: !root.controller.isThinking
+            selectedAlgorithm: root.controller.algorithmType
+            onAlgorithmSelected: algo => {
+                root.controller.algorithmType = algo;
+            }
+        }
+
+        SpeedSlider {
+            delayMs: controller.stepDelayMs
+            onDelayChanged: ms => {
+                controller.stepDelayMs = ms;
+            }
+        }
+
         GameStatsCard {
             Layout.fillWidth: true
             Layout.preferredHeight: 74
