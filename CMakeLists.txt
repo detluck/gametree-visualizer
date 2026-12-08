@@ -36,6 +36,10 @@ set(PROJECT_SOURCES
     cpp/model/othelloboardmodel.cpp
     cpp/model/othelloboardmodel.h
     cpp/algorithms/igametreealgorithm.h
+    cpp/algorithms/minimax.cpp
+    cpp/algorithms/minimax.h
+    cpp/algorithms/mcts.cpp
+    cpp/algorithms/mcts.h
 )
 
 qt_add_executable(gametree-visualizer MACOSX_BUNDLE

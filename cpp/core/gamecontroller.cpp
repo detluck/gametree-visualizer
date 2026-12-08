@@ -1,18 +1,13 @@
 #include "gamecontroller.h"
 
-#include "cpp/algorithms/gametreenode.h"
-#include "cpp/model/gametreemodel.h"
-#include "cpp/model/othelloboardmodel.h"
+#include "cpp/algorithms/mcts.h"
+#include "cpp/algorithms/minimax.h"
 
-#include <limits>
-#include <utility>
-#include <vector>
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
 namespace {
-
-constexpr int DEFAULT_TIMER_MS = 400;
 constexpr int INIT_LAST_MOVE = -1;
 constexpr int TOAST_INFO = 1;
 constexpr int TOAST_WARNING = 2;
@@ -23,9 +18,103 @@ namespace gtv::core {
 GameController::GameController(QObject* parent)
     : QObject{parent}, m_boardModel{new model::OthelloBoardModel{this}},
       m_treeModel{new model::GameTreeModel{this}} {
-    m_stepTimer.setInterval(DEFAULT_TIMER_MS);
+    m_stepTimer.setInterval(m_stepDelayMs);
     connect(&m_stepTimer, &QTimer::timeout, this, &GameController::onSearchStep);
+    rebuildAlgorithm();
     newGame();
+}
+
+model::OthelloBoardModel* GameController::boardModel() const {
+    return m_boardModel;
+}
+
+model::GameTreeModel* GameController::treeModel() const {
+    return m_treeModel;
+}
+
+gtv::game::Player GameController::currentPlayer() const {
+    return m_currentState.currentPlayer();
+}
+
+int GameController::blackScore() const {
+    return m_currentState.blackBoard();
+}
+
+int GameController::whiteScore() const {
+    return m_currentState.whiteBoard();
+}
+
+bool GameController::isGameOver() const {
+    return m_isGameOver;
+}
+
+bool GameController::isThinking() const {
+    return m_isThinking;
+}
+
+QString GameController::statusText() const {
+    return m_statusText;
+}
+
+GameController::AlgorithmType GameController::algorithmType() const {
+    return m_algorithmType;
+}
+
+void GameController::setAlgorithmType(AlgorithmType type) {
+    if (m_algorithmType == type) {
+        return;
+    }
+    m_algorithmType = type;
+    if (!m_isThinking) {
+        rebuildAlgorithm();
+    }
+    emit algorithmSettingsChanged();
+}
+
+int GameController::searchDepth() const {
+    return m_searchDepth;
+}
+
+void GameController::setSearchDepth(int depth) {
+    const int clamped = std::clamp(depth, 1, 6);
+    if (m_searchDepth == clamped) {
+        return;
+    }
+    m_searchDepth = clamped;
+    if (!m_isThinking) {
+        rebuildAlgorithm();
+    }
+    emit algorithmSettingsChanged();
+}
+
+int GameController::mctsIterations() const {
+    return m_mctsIterations;
+}
+
+void GameController::setMctsIterations(int iterations) {
+    const int clamped = std::clamp(iterations, 10, 1000);
+    if (m_mctsIterations == clamped) {
+        return;
+    }
+    m_mctsIterations = clamped;
+    if (!m_isThinking) {
+        rebuildAlgorithm();
+    }
+    emit algorithmSettingsChanged();
+}
+
+int GameController::stepDelayMs() const {
+    return m_stepDelayMs;
+}
+
+void GameController::setStepDelayMs(int delayMs) {
+    const int clamped = std::clamp(delayMs, 0, 1000);
+    if (m_stepDelayMs == clamped) {
+        return;
+    }
+    m_stepDelayMs = clamped;
+    m_stepTimer.setInterval(m_stepDelayMs);
+    emit algorithmSettingsChanged();
 }
 
 void GameController::newGame() {
@@ -70,78 +159,60 @@ void GameController::clearPreview() {
     syncBoard();
 }
 
-void GameController::onSearchStep() {
-    if (!m_isThinking || m_isGameOver || m_currentState.isGameOver()) {
-        m_stepTimer.stop();
-        if (m_isThinking) {
-            m_isThinking = false;
-            emit thinkingChanged();
-        }
+void GameController::finishSearchNow() {
+    if (!m_isThinking || m_isGameOver || !m_algorithm) {
         return;
-    }
-
-    if (m_currentState.currentPlayer() != gtv::game::Player::White) {
-        m_stepTimer.stop();
-        m_isThinking = false;
-        emit thinkingChanged();
-        return;
-    }
-
-    const std::vector<int> moves = m_currentState.getValidMoves();
-    if (moves.empty()) {
-        m_stepTimer.stop();
-        advanceTurn();
-        return;
-    }
-
-    std::vector<gtv::algo::GameTreeNode> nodes;
-    nodes.reserve(moves.size() + 1);
-
-    nodes.push_back(gtv::algo::GameTreeNode{
-        .id = 0,
-        .parentId = -1,
-        .move = -1,
-        .depth = 0,
-        .state = m_currentState,
-    });
-
-    int bestMove = moves.front();
-    int bestScore = std::numeric_limits<int>::min();
-    std::size_t bestNodeIdx = 1;
-
-    for (std::size_t i = 0; i < moves.size(); ++i) {
-        const int move = moves[i];
-        gtv::game::OthelloState nextState = m_currentState;
-        [[maybe_unused]] const bool moved = nextState.makeMove(move);
-        const int score = nextState.evaluate(gtv::game::Player::White);
-
-        nodes.push_back(gtv::algo::GameTreeNode{
-            .id = static_cast<int>(i + 1),
-            .parentId = 0,
-            .move = move,
-            .depth = 1,
-            .state = nextState,
-            .value = static_cast<double>(score),
-        });
-
-        if (score > bestScore) {
-            bestScore = score;
-            bestMove = move;
-            bestNodeIdx = i + 1;
-        }
-    }
-
-    nodes[0].value = static_cast<double>(bestScore);
-    nodes[0].isBestPath = true;
-    nodes[bestNodeIdx].isBestPath = true;
-    m_treeModel->setNodes(std::move(nodes));
-
-    if (m_currentState.makeMove(bestMove)) {
-        m_lastMove = bestMove;
     }
 
     m_stepTimer.stop();
+    while (m_algorithm->step()) {
+    }
+    m_treeModel->setNodes(m_algorithm->nodes());
+
+    const int bestMove = m_algorithm->bestMove();
+    if (bestMove >= 0 && m_currentState.makeMove(bestMove)) {
+        m_lastMove = bestMove;
+    }
     advanceTurn();
+}
+
+void GameController::onSearchStep() {
+    if (!m_isThinking || m_isGameOver || !m_algorithm) {
+        m_stepTimer.stop();
+        return;
+    }
+
+    const int stepsPerTick = (m_stepDelayMs == 0) ? 150 : 1;
+
+    bool hasMoreSteps = true;
+    for (int i = 0; i < stepsPerTick && hasMoreSteps; ++i) {
+        hasMoreSteps = m_algorithm->step();
+    }
+
+    m_treeModel->setNodes(m_algorithm->nodes());
+
+    if (!hasMoreSteps) {
+        m_stepTimer.stop();
+        const int bestMove = m_algorithm->bestMove();
+        if (bestMove >= 0 && m_currentState.makeMove(bestMove)) {
+            m_lastMove = bestMove;
+        }
+        advanceTurn();
+    }
+}
+
+void GameController::rebuildAlgorithm() {
+    switch (m_algorithmType) {
+        case AlgorithmType::Minimax:
+            m_algorithm = std::make_unique<gtv::algo::MinimaxAlgorithm>(m_searchDepth, false);
+            break;
+        case AlgorithmType::AlphaBeta:
+            m_algorithm = std::make_unique<gtv::algo::MinimaxAlgorithm>(m_searchDepth, true);
+            break;
+        case AlgorithmType::MCTS:
+            m_algorithm = std::make_unique<gtv::algo::MctsAlgorithm>(m_mctsIterations);
+            break;
+    }
 }
 
 void GameController::advanceTurn() {
@@ -183,7 +254,10 @@ void GameController::advanceTurn() {
         m_statusText = u"Black's turn (Human)"_s;
     } else {
         m_isThinking = true;
-        m_statusText = u"White's turn (AI thinking...)"_s;
+        rebuildAlgorithm();
+        m_algorithm->startSearch(m_currentState);
+        m_treeModel->setNodes(m_algorithm->nodes());
+        m_statusText = u"White's turn (%1 thinking...)"_s.arg(m_algorithm->name());
         m_stepTimer.start();
     }
 
