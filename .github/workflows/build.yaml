@@ -3,6 +3,7 @@ name: Release Build
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,17 +15,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-14]
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Ninja (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ninja -y
+
       - name: Install Qt (Windows)
         if: runner.os == 'Windows'
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.6.3"
+          version: "6.7.3"
           host: "windows"
           arch: "win64_msvc2019_64"
           cache: true
@@ -33,7 +38,7 @@ jobs:
         if: runner.os == 'macOS'
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.6.3"
+          version: "6.7.3"
           host: "mac"
           arch: "clang_64"
           cache: true
@@ -42,35 +47,21 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Configure (Windows)
-        if: runner.os == 'Windows'
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build (Windows)
-        if: runner.os == 'Windows'
-        run: cmake --build build --config Release
+      - name: Build
+        run: cmake --build build --parallel
 
-      - name: Install & Automagic Deploy (Windows)
-        if: runner.os == 'Windows'
-        run: cmake --install build --config Release --prefix "${{ github.workspace }}/install"
+      - name: Install & Automagic Deploy
+        run: cmake --install build --prefix "${{ github.workspace }}/install"
 
       - name: Zip Release (Windows)
         if: runner.os == 'Windows'
+        shell: bash
         run: |
           mkdir -p dist
-          7z a -tzip dist/GameTreeVisualizer-windows.zip .\install\*
-
-      - name: Configure (macOS)
-        if: runner.os == 'macOS'
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build (macOS)
-        if: runner.os == 'macOS'
-        run: cmake --build build
-
-      - name: Install & Automagic Deploy (macOS)
-        if: runner.os == 'macOS'
-        run: cmake --install build --prefix "${{ github.workspace }}/install"
+          7z a -tzip dist/GameTreeVisualizer-windows.zip ./install/*
 
       - name: Zip Release (macOS)
         if: runner.os == 'macOS'
@@ -79,6 +70,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "${{ github.workspace }}/install/gametree-visualizer.app" "dist/GameTreeVisualizer-macos.zip"
 
       - name: Upload artifacts to GitHub Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*

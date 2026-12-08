@@ -5,6 +5,9 @@ on:
     types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -16,55 +19,50 @@ jobs:
       - name: Setup Emscripten
         uses: mymindstorm/setup-emsdk@v14
         with:
-          version: "3.1.37"
+          version: "3.1.50"
           actions-cache-folder: "emsdk-cache"
 
       - name: Install Qt Desktop (Host Tools)
+        id: qt-host
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.6.3"
+          version: "6.7.3"
           host: "linux"
           target: "desktop"
           dir: "${{ github.workspace }}/qt-host"
           set-env: false
 
       - name: Install Qt WASM
+        id: qt-wasm
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.6.3"
+          version: "6.7.3"
           host: "linux"
           target: "desktop"
           arch: "wasm_singlethread"
           dir: "${{ github.workspace }}/qt-wasm"
           set-env: true
 
-      - name: Find Qt paths (Debug)
-        run: |
-          echo "=== qt-cmake ===" && find ${{ github.workspace }}/qt-wasm -name "qt-cmake" 2>/dev/null
-          echo "=== qmake ===" && find ${{ github.workspace }}/qt-host -name "qmake" 2>/dev/null
-          echo "PATH=$PATH"
-          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
-
       - name: Fix Qt permissions
         run: |
-          chmod -R +x ${{ github.workspace }}/qt-wasm/Qt/6.6.3/wasm_singlethread/bin/
-          chmod -R +x ${{ github.workspace }}/qt-host/Qt/6.6.3/gcc_64/bin/
+          chmod -R +x "${{ steps.qt-wasm.outputs.qt_dir }}/bin/"
+          chmod -R +x "${{ steps.qt-host.outputs.qt_dir }}/bin/"
 
       - name: Build Project
-        env:
-          QT_HOST_PATH: ${{ github.workspace }}/qt-host/Qt/6.6.3/gcc_64
         run: |
-          mkdir build && cd build
-          qt-cmake .. \
+          "${{ steps.qt-wasm.outputs.qt_dir }}/bin/qt-cmake" -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DQT_HOST_PATH=${QT_HOST_PATH}
-          cmake --build . --parallel
-          [ -f gametree-visualizer.html ] && mv gametree-visualizer.html index.html
+            -DQT_HOST_PATH="${{ steps.qt-host.outputs.qt_dir }}"
+          cmake --build build --parallel
+          mkdir -p dist
+          cp build/gametree-visualizer.html dist/index.html
+          cp build/gametree-visualizer.js build/gametree-visualizer.wasm build/qtloader.js dist/
+          if [ -f build/gametree-visualizer.svg ]; then cp build/gametree-visualizer.svg dist/; fi
 
       - name: Deploy to Web Branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: dev/web
-          publish_dir: ./build/
+          publish_dir: ./dist/
           force_orphan: true

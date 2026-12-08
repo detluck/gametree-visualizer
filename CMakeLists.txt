@@ -11,6 +11,18 @@ set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick Qml Gui Svg QuickControls2)
 
+if(APPLE)
+  foreach(_target WrapOpenGL::WrapOpenGL Qt6::Gui Qt6::OpenGL)
+    if(TARGET ${_target})
+      get_target_property(_libs ${_target} INTERFACE_LINK_LIBRARIES)
+      if(_libs)
+        list(REMOVE_ITEM _libs "-framework AGL" "AGL")
+        set_target_properties(${_target} PROPERTIES INTERFACE_LINK_LIBRARIES "${_libs}")
+      endif()
+    endif()
+  endforeach()
+endif()
+
 qt_policy(SET QTP0001 NEW)
 
 set(PROJECT_SOURCES
@@ -23,9 +35,11 @@ set(PROJECT_SOURCES
     cpp/model/gametreemodel.h
     cpp/model/othelloboardmodel.cpp
     cpp/model/othelloboardmodel.h
+    cpp/algorithms/igametreealgorithm.h
 )
 
 qt_add_executable(gametree-visualizer MACOSX_BUNDLE
+    MANUAL_FINALIZATION
     ${PROJECT_SOURCES}
 )
 
@@ -89,7 +103,7 @@ if(NOT EMSCRIPTEN)
   qt_generate_deploy_qml_app_script(
         TARGET gametree-visualizer
         OUTPUT_SCRIPT deploy_qml_script
-  )
+    )
   install(SCRIPT ${deploy_qml_script})
 endif()
 
