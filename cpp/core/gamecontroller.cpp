@@ -52,7 +52,7 @@ bool GameController::isThinking() const {
     return m_isThinking;
 }
 
-QString GameController::statusText() const {
+const QString& GameController::statusText() const {
     return m_statusText;
 }
 

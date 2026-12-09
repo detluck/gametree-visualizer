@@ -51,7 +51,7 @@ public:
     [[nodiscard]] int whiteScore() const;
     [[nodiscard]] bool isGameOver() const;
     [[nodiscard]] bool isThinking() const;
-    [[nodiscard]] QString statusText() const;
+    [[nodiscard]] const QString& statusText() const;
 
     [[nodiscard]] AlgorithmType algorithmType() const;
     void setAlgorithmType(AlgorithmType type);
